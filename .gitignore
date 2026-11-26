@@ -1,7 +1,22 @@
-# Rust build artifacts
+# Rust & Tauri build artifacts
 target/
 **/target/
 **/*.rs.bk
+*.pdb
+
+# Installers, bundles & archives
+*.exe
+*.msi
+*.zip
+*.tar.gz
+*.tgz
+*.7z
+
+# Node.js & temp artifacts
+node_modules/
+dist/
+test-output/
+npm-debug.log*
 
 # Local pre-compiled binaries
 /bin/

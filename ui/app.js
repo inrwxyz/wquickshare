@@ -549,7 +549,17 @@ $('#setVisOptions').addEventListener('click', e => {
   const b = e.target.closest('.opt');
   if (b) setVisibility(b.dataset.vis);
 });
-$('#rowFolder').addEventListener('click', () => invoke('open_downloads').catch(e => toast(errText(e))));
+$('#rowFolder').addEventListener('click', async () => {
+  try {
+    const dir = await invoke('choose_save_dir');
+    if (dir) {
+      $('#setDir').textContent = dir;
+      toast('Save folder updated');
+    }
+  } catch (e) {
+    toast(errText(e));
+  }
+});
 $('#rowAbout').addEventListener('click', () => {
   const o = $('#aboutBody');
   o.hidden = !o.hidden;

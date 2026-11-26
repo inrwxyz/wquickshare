@@ -1,16 +1,16 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, RwLock};
 
-use crate::client::{QuickShareClient, SendItem};
-use crate::events;
-use crate::mdns::{self, DiscoveredDevice, MdnsAdvertiser};
-use crate::server::{self, QuickShareServer};
+use super::client::{QuickShareClient, SendItem};
+use super::events;
+use super::mdns::{self, DiscoveredDevice, MdnsAdvertiser};
+use super::server::{self, QuickShareServer};
 
 pub struct QuickShareEngine {
     pub device_name: String,
     pub endpoint_id: [u8; 4],
-    pub downloads_dir: PathBuf,
+    pub downloads_dir: Arc<RwLock<PathBuf>>,
     pub running: AtomicBool,
     pub busy: AtomicBool,
     pub scan_stop: Mutex<Option<Arc<AtomicBool>>>,
@@ -32,7 +32,7 @@ pub fn get_engine() -> Arc<QuickShareEngine> {
             Arc::new(QuickShareEngine {
                 device_name,
                 endpoint_id: ep,
-                downloads_dir,
+                downloads_dir: Arc::new(RwLock::new(downloads_dir)),
                 running: AtomicBool::new(false),
                 busy: AtomicBool::new(false),
                 scan_stop: Mutex::new(None),
@@ -58,11 +58,24 @@ impl QuickShareEngine {
         Self {
             device_name,
             endpoint_id: ep,
-            downloads_dir,
+            downloads_dir: Arc::new(RwLock::new(downloads_dir)),
             running: AtomicBool::new(false),
             busy: AtomicBool::new(false),
             scan_stop: Mutex::new(None),
             server_stop: Mutex::new(None),
+        }
+    }
+
+    pub fn get_downloads_dir(&self) -> PathBuf {
+        self.downloads_dir
+            .read()
+            .map(|p| p.clone())
+            .unwrap_or_else(|_| PathBuf::from("C:\\Users\\Public\\Downloads"))
+    }
+
+    pub fn set_downloads_dir(&self, dir: PathBuf) {
+        if let Ok(mut g) = self.downloads_dir.write() {
+            *g = dir;
         }
     }
 
@@ -74,7 +87,7 @@ impl QuickShareEngine {
             "busy": self.busy.load(Ordering::SeqCst),
             "device_name": self.device_name,
             "ip": ip.to_string(),
-            "save_dir": self.downloads_dir.to_string_lossy(),
+            "save_dir": self.get_downloads_dir().to_string_lossy(),
             "scanning": is_scanning,
         })
     }
@@ -114,7 +127,7 @@ impl QuickShareEngine {
             "type": "started",
             "name": self.device_name,
             "ip": ip.to_string(),
-            "save_dir": self.downloads_dir.to_string_lossy(),
+            "save_dir": self.get_downloads_dir().to_string_lossy(),
         }));
 
         Ok(self.status())

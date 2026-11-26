@@ -1,6 +1,6 @@
 [package]
 name = "wquickshare"
-version = "0.1.0"
+version = "0.2.0"
 description = "Fast, lightweight, native Rust Quick Share (Nearby Share) engine and CLI for Windows"
 authors = ["Inex"]
 license = "GPL-3.0-or-later"

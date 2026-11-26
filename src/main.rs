@@ -14,7 +14,7 @@ use wquickshare::mdns::{self, DiscoveredDevice};
 #[command(
     name = "wquickshare",
     about = "Native Windows Quick Share / Nearby Share CLI & Library (Pure Rust, Headless)",
-    version = "0.1.0"
+    version = "0.2.0"
 )]
 struct Cli {
     #[command(subcommand)]

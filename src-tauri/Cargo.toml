@@ -1,6 +1,6 @@
 [package]
 name = "wquickshare-app"
-version = "0.1.0"
+version = "0.2.0"
 description = "WQuickShare - Native Windows Quick Share Testing App"
 authors = ["Inex"]
 license = "GPL-3.0-or-later"

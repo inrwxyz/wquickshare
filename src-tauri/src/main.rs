@@ -129,8 +129,29 @@ async fn send_files(
 #[tauri::command]
 fn open_downloads() {
     let eng = get_engine();
-    let dir = eng.downloads_dir.clone();
+    let dir = eng.get_downloads_dir();
     let _ = std::process::Command::new("explorer").arg(dir).spawn();
+}
+
+#[tauri::command]
+async fn choose_save_dir(window: tauri::WebviewWindow) -> Option<String> {
+    let (tx, rx) = tokio::sync::oneshot::channel();
+    std::thread::Builder::new()
+        .name("pick-save-dir".into())
+        .spawn(move || {
+            let res = rfd::FileDialog::new()
+                .set_title("Quick Share - Choose Download Folder")
+                .set_parent(&window)
+                .pick_folder()
+                .map(|p| p.to_string_lossy().to_string());
+            let _ = tx.send(res);
+        })
+        .ok();
+    let picked = rx.await.unwrap_or_default();
+    if let Some(ref path_str) = picked {
+        get_engine().set_downloads_dir(PathBuf::from(path_str));
+    }
+    picked
 }
 
 #[cfg(windows)]
@@ -191,7 +212,8 @@ fn main() {
             pick_files,
             pick_folder,
             send_files,
-            open_downloads
+            open_downloads,
+            choose_save_dir
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

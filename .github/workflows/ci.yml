@@ -1,0 +1,27 @@
+name: 'CI'
+
+on:
+  push:
+    branches: ['main', 'master']
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Core Unit Tests
+        run: cargo test
+
+      - name: Core Clippy (-D warnings)
+        run: cargo clippy -- -D warnings
+
+      - name: Desktop App Clippy (-D warnings)
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
