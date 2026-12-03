@@ -39,3 +39,6 @@ Thumbs.db
 *.pem
 *.sig
 *.log
+
+# Local agent instructions (never push to public GitHub)
+AGENTS.md
